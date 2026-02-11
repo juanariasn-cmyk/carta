@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Invitación 🩵</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+body{background:#000;overflow:hidden;height:100vh;color:white}
+
+/* Galaxia */
+canvas{position:fixed;inset:0;z-index:-1}
+
+/* Sobre */
+.envelope{
+    position:absolute;top:50%;left:50%;
+    transform:translate(-50%,-50%);
+    width:330px;height:220px;cursor:pointer;perspective:1200px;
+}
+.base{position:absolute;width:100%;height:100%;background:#7fd3ff;border-radius:8px;box-shadow:0 0 50px #7fd3ff}
+.flap{
+    position:absolute;width:100%;height:100%;
+    background:#6bc7f5;clip-path:polygon(0 0,100% 0,50% 60%);
+    transform-origin:top;transition:transform 1.2s ease;
+}
+.note{
+    position:absolute;width:85%;height:150px;background:white;
+    left:7.5%;bottom:10px;border-radius:8px;
+    display:flex;align-items:center;justify-content:center;
+    padding:10px;text-align:center;color:#333;font-weight:bold;
+    transform:translateY(120%);transition:1s ease .8s;
+}
+.open .flap{transform:rotateX(180deg)}
+.open .note{transform:translateY(-30%)}
+
+/* Carta */
+.book{
+    position:fixed;inset:0;
+    background:rgba(10,20,30,.96);
+    backdrop-filter:blur(12px);
+    display:none;overflow:hidden;
+}
+.page{
+    position:absolute;width:100%;height:100%;
+    padding:30px;text-align:center;
+    transform:translateX(100%);opacity:0;
+    transition:all 1s ease;overflow:auto;
+}
+.page.active{transform:translateX(0);opacity:1}
+
+h1{color:#7fd3ff;margin-bottom:15px}
+p{font-size:18px;line-height:1.6;margin-bottom:12px}
+
+button{
+    margin-top:15px;padding:10px 22px;border:none;border-radius:20px;
+    background:#7fd3ff;color:#003344;font-weight:bold;cursor:pointer;
+}
+
+.photo{
+    margin:15px auto;width:100%;height:170px;
+    border:2px dashed #7fd3ff;border-radius:15px;
+    display:flex;align-items:center;justify-content:center;
+    color:#7fd3ff;cursor:pointer;
+}
+.photo:active{transform:scale(1.05)}
+
+/* Corazones */
+.floatHeart{
+    position:fixed;font-size:20px;
+    animation:rise 2s ease forwards;
+}
+@keyframes rise{
+    from{transform:translateY(0);opacity:1}
+    to{transform:translateY(-120px);opacity:0}
+}
+
+/* Mensaje final */
+#finalMessage{
+    position:fixed;top:50%;left:50%;
+    transform:translate(-50%,-50%);
+    font-size:3em;color:#ff6fa0;
+    text-align:center;opacity:0;
+    transition:opacity 1s;
+    z-index:9999;
+}
+</style>
+</head>
+
+<body>
+
+<audio id="music" loop preload="auto">
+  <source src="musica.mp3" type="audio/mpeg">
+</audio>
+
+<canvas id="galaxy"></canvas>
+
+<!-- Sobre -->
+<div class="envelope" onclick="openEnvelope()" id="env">
+    <div class="base"></div>
+    <div class="flap"></div>
+    <div class="note">Toca para abrir tu carta 🩵</div>
+</div>
+
+<!-- Carta -->
+<div class="book" id="book">
+
+    <div class="page active" id="p1">
+        <h1>Una invitación muy especial 🩵</h1>
+        <p>
+Esta no es solo una carta… es una invitación hecha con muchas ganas de verte.
+Pensé en cada momento que podemos compartir y en lo bonito que puede ser volver a vernos.
+</p>
+        <p>
+Quiero que estos días no sean normales, sino recuerdos que se queden con nosotros. Sabes que estoy haciendo lo que mas pueda pa conquistar ese corazoncito de enojona
+</p>
+        <button onclick="next(2)">Siguiente</button>
+    </div>
+
+    <div class="page" id="p2">
+        <h1>13 de Febrero — Nuestro reencuentro ✨</h1>
+        <p>
+La idea de este día es vernos con calma, conversar, ponernos al día y compartir un rato agradable.
+Puede ser tomar algo, comer algo rico y simplemente disfrutar el momento de volver a coincidir después de este tiempo.
+</p>
+        <div class="photo">Aquí irá la foto del reencuentro</div>
+        <button onclick="next(3)">Siguiente</button>
+    </div>
+
+    <div class="page" id="p3">
+        <h1>14 de Febrero — Un día para recordar 🎬🍷</h1>
+        <p>
+En la tarde ver una película juntos, tranquilos, compartiendo ese espacio.
+Y en la noche, una cena especial… de esas que no se olvidan,
+porque el momento se vuelve bonito por la compañía.
+</p>
+        <div class="photo">Aquí irá la foto de este día</div>
+        <button onclick="next(4)">Siguiente</button>
+    </div>
+
+    <div class="page" id="p4">
+        <h1>15 de Febrero — Despedida 🩵</h1>
+        <p>
+Aprovechar este último día para compartir un rato más, hablar con tranquilidad
+de como van las cosas y de que volvemos a lo que estabamos y despedirnos .
+</p>
+        <div class="photo">Aquí irá la foto de la despedida</div>
+        <button onclick="next(5)">Siguiente</button>
+    </div>
+
+    <div class="page" id="p5">
+        <h1>¿Aceptas esta invitación? 🩵</h1>
+        <button onclick="resp(true)">Sí</button>
+        <button onclick="resp(false)">No</button>
+        <p id="r"></p>
+    </div>
+
+</div>
+
+<!-- Mensaje final -->
+<div id="finalMessage">¡Me hace muy feliz que digas Sí Te quiero Mi amor! NOS VEMOS PRONTO🩵</div>
+
+<script>
+// Galaxia
+let c=galaxy,ctx=c.getContext('2d');
+c.width=innerWidth;c.height=innerHeight;
+let stars=Array.from({length:120},()=>({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*1.5}));
+function draw(){
+    ctx.clearRect(0,0,c.width,c.height);
+    ctx.fillStyle='white';
+    stars.forEach(s=>{
+        ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,2*Math.PI);ctx.fill();
+        s.y+=0.3;if(s.y>c.height)s.y=0;
+    });
+    requestAnimationFrame(draw);
+}
+draw();
+
+// Abrir sobre
+function openEnvelope(){
+    env.classList.add('open');
+    setTimeout(()=>{
+        book.style.display='block';
+        const m = document.getElementById('music');
+        m.currentTime = 0;
+        m.play().catch(()=>{});
+        typeAll();
+    },1800);
+}
+
+// Pasar páginas
+function next(n){
+    for(let i=0;i<8;i++){
+        let h=document.createElement("div");
+        h.className="floatHeart";
+        h.innerText="🩵";
+        h.style.left=Math.random()*100+"vw";
+        h.style.bottom="0";
+        document.body.appendChild(h);
+        setTimeout(()=>h.remove(),2000);
+    }
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById('p'+n).classList.add('active');
+    typeAll();
+}
+
+// Respuesta Sí/No
+function resp(v){
+    if(v){
+        r.innerText = "Espero verte pronto 🩵";
+        showFinalEffect();
+    } else {
+        r.innerText = "Gracias por leer esta carta 🩵";
+    }
+}
+
+// Efecto final romántico
+function showFinalEffect(){
+    // Oscurecer pantalla suavemente
+    let overlay = document.createElement('div');
+    overlay.style.position='fixed';
+    overlay.style.inset='0';
+    overlay.style.background='rgba(0,0,0,0)';
+    overlay.style.transition='background 1.5s';
+    overlay.style.zIndex='9998';
+    document.body.appendChild(overlay);
+    setTimeout(()=>overlay.style.background='rgba(0,0,0,0.7)',50);
+
+    // Mostrar mensaje grande
+    const msg = document.getElementById('finalMessage');
+    setTimeout(()=>msg.style.opacity=1,500);
+
+    // Caer muchos corazones
+    let heartsInterval = setInterval(()=>{
+        let h=document.createElement("div");
+        h.className="floatHeart";
+        h.innerText="🩵";
+        h.style.left=Math.random()*100+"vw";
+        h.style.bottom="0";
+        h.style.fontSize=(10+Math.random()*30)+"px";
+        h.style.zIndex='9999';
+        document.body.appendChild(h);
+        setTimeout(()=>h.remove(),3000);
+    },150);
+
+    // Detener los corazones después de 5 segundos
+    setTimeout(()=>clearInterval(heartsInterval),5000);
+}
+
+// Escribir texto efecto máquina
+function typeEffect(el,speed=18){
+    const text=el.innerHTML;
+    el.innerHTML="";
+    let i=0;
+    function t(){
+        if(i<text.length){
+            el.innerHTML+=text.charAt(i);
+            i++;setTimeout(t,speed);
+        }
+    } t();
+}
+function typeAll(){
+    document.querySelectorAll('.page.active p').forEach(p=>typeEffect(p));
+}
+</script>
+
+</body>
+</html>
